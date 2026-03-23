@@ -1,8 +1,9 @@
 from lark import Lark
+from transformer import T
 
 grammar = """
-    start: def+
-    def: "let" NAME "=" expr
+    start: definition+
+    definition: "let" NAME "=" expr
 
     expr: "fun" NAME+ "->" expr   -> lam
         | "let" NAME "=" expr "in" expr -> let
@@ -26,8 +27,17 @@ grammar = """
 
 parser = Lark(grammar, parser="lalr")
 
-tree = parser.parse("""
-    let id = fun x -> x
-    let r = id 42
-""")
-print(tree.pretty())
+try_infer = """
+let compose = fun f g x -> f (g x)
+let id = fun x -> x
+let twice = fun f x -> f (f x)
+let result = compose twice id 42
+"""
+
+
+tree = parser.parse(try_infer)
+# transform lark tree into a ast to process
+ast = T().transform(tree)
+# debug prints
+for name, expr in ast:
+    print(f"{name} = {expr}")
