@@ -1,4 +1,11 @@
+from __future__ import annotations
 from dataclasses import dataclass
+from typing import Union
+
+# any type that isnt quantified
+Mono = Union["TVar", "TConst", "TFunc"]
+# a type (mono or polymorphic)
+Type = Union[Mono, "Forall"]
 
 
 # unknown variables to be solved
@@ -17,12 +24,12 @@ class TConst:
 # e.g. a -> a, or Bool -> Bool
 @dataclass
 class TFunc:
-    arg: object
-    ret: object
+    arg: Mono
+    ret: Mono
 
 
 @dataclass
 class Forall:
     # list of variables that is being quantified
-    vars: list
-    ty: object
+    vars: list[str]
+    ty: Mono
